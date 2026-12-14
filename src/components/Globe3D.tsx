@@ -3,7 +3,6 @@ import * as THREE from "three";
 
 const EARTH_TEXTURE = "https://unpkg.com/three-globe@2.31.1/example/img/earth-blue-marble.jpg";
 const BUMP_TEXTURE = "https://unpkg.com/three-globe@2.31.1/example/img/earth-topology.png";
-const CLOUDS_TEXTURE = "https://unpkg.com/three-globe@2.31.1/example/img/clouds.png";
 
 export function Globe3D() {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -37,9 +36,26 @@ export function Globe3D() {
     const earth = new THREE.Mesh(earthGeo, earthMat);
     scene.add(earth);
 
-    const cloudsGeo = new THREE.SphereGeometry(1.012, 96, 96);
+    // Local procedural alpha mask avoids a failing third-party cloud request.
+    const cloudCanvas = document.createElement("canvas");
+    cloudCanvas.width = 512;
+    cloudCanvas.height = 256;
+    const cloudContext = cloudCanvas.getContext("2d");
+    if (cloudContext) {
+      for (let i = 0; i < 100; i++) {
+        const x = (i * 137.5) % 512;
+        const y = (i * 73.3) % 256;
+        const gradient = cloudContext.createRadialGradient(x, y, 0, x, y, 24);
+        gradient.addColorStop(0, "rgba(255,255,255,0.45)");
+        gradient.addColorStop(1, "rgba(255,255,255,0)");
+        cloudContext.fillStyle = gradient;
+        cloudContext.fillRect(x - 24, y - 24, 48, 48);
+      }
+    }
+    const cloudTexture = new THREE.CanvasTexture(cloudCanvas);
+    const cloudsGeo = new THREE.SphereGeometry(1.012, 64, 64);
     const cloudsMat = new THREE.MeshPhongMaterial({
-      map: loader.load(CLOUDS_TEXTURE),
+      map: cloudTexture,
       transparent: true,
       opacity: 0.45,
       depthWrite: false,
@@ -63,7 +79,7 @@ export function Globe3D() {
       fragmentShader: `
         varying vec3 vNormal;
         void main() {
-          float intensity = pow(0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.5);
+          float intensity = pow(max(0.0, 0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0))), 2.5);
           gl_FragColor = vec4(0.35, 0.75, 1.0, 1.0) * intensity;
         }
       `,
@@ -95,11 +111,14 @@ export function Globe3D() {
     window.addEventListener("resize", resize);
 
     let raf = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const animate = () => {
-      if (!draggingRef.current) targetRotYRef.current += 0.0018;
+      const bounds = mount.getBoundingClientRect();
+      const visible = !document.hidden && bounds.bottom > 0 && bounds.top < window.innerHeight;
+      if (visible && !reducedMotion.matches && !draggingRef.current) targetRotYRef.current += 0.0018;
       earth.rotation.y += (targetRotYRef.current - earth.rotation.y) * 0.08;
-      clouds.rotation.y = earth.rotation.y + 0.0002 * performance.now() * 0.001;
-      renderer.render(scene, camera);
+      clouds.rotation.y = earth.rotation.y;
+      if (visible) renderer.render(scene, camera);
       raf = requestAnimationFrame(animate);
     };
     animate();
@@ -141,6 +160,7 @@ export function Globe3D() {
       earthMat.dispose();
       cloudsGeo.dispose();
       cloudsMat.dispose();
+      cloudTexture.dispose();
       atmoGeo.dispose();
       atmoMat.dispose();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);

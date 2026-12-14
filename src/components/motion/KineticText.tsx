@@ -164,11 +164,11 @@ export function AnimatedCounter({
     if (!immediate && !inView) return;
 
     const duration = 1100;
-    const start = performance.now();
+    const start = Date.now();
     let raf = 0;
 
-    const step = (now: number) => {
-      const t = Math.max(0, Math.min(1, (now - start) / duration));
+    const step = () => {
+      const t = Math.max(0, Math.min(1, (Date.now() - start) / duration));
       const eased = 1 - Math.pow(1 - t, 3);
       const current = Math.round(eased * target);
       setShown(`${current}${suffix}`);
