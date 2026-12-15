@@ -7,16 +7,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 async function chatWithAssistant(payload: { data: { messages: Array<{ role: "user" | "assistant"; content: string }> } }) {
-  const res = await fetch("/api/assistant", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload.data),
+  const { data, error } = await supabase.functions.invoke("yemelink-assistant", {
+    body: { messages: payload.data.messages.slice(-50).map(({ role, content }) => ({ role, content })) },
   });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: "Request failed" }));
-    throw new Error(err.error ?? "Request failed");
+  if (error || !data?.reply) {
+    throw new Error("Assistant unavailable. Please try again or contact YEMELINK.");
   }
-  return res.json() as Promise<{ reply: string }>;
+  return data as { reply: string };
 }
 
 type Msg = { id?: string; role: "user" | "assistant"; content: string };

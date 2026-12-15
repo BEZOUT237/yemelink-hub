@@ -8,3 +8,10 @@
 - [x] Upgrade Portfolio page with `MarqueeProjects` (dual-row infinite loop, drag/wheel speed control, category filters, detail modal)
 - [x] Wire animations across Home, Services, About, Contact, Header, Footer, and Root without altering colors, texts, or section order
 - [x] Verify in sandbox browser (desktop + mobile + reduced-motion), check build logs, and commit
+
+## Vercel readiness
+- [x] Test published deep links, refreshes, mobile width, and signed-out guards.
+- [ ] Move assistant execution to Lovable Cloud and verify a real response.
+- [ ] Check Vite production output and browser behavior, document deployment, and commit.
+- [ ] Deploy latest commit on Vercel — requires the user's connected Vercel project.
+- [ ] Resolve four selected public community access findings — awaiting the user's visibility choice.
