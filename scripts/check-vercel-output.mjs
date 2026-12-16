@@ -20,4 +20,5 @@ for (const name of ['yemelink', 'skillgap', 'stephane', 'livora', 'arkigai', 'yo
   assert.ok(existsSync(`${output}/projects/${name}.jpg`), `Missing project thumbnail: ${name}`);
 }
 assert.ok(existsSync(`${output}/favicon.png`), 'Missing brand favicon');
-console.log('Vercel output checks passed: deep links, compiled entry, six thumbnails, and favicon.');
+for (const name of ['earth-blue-marble.jpg', 'earth-topology.png']) assert.ok(existsSync(`${output}/textures/${name}`), `Missing globe texture: ${name}`);
+console.log('Vercel output checks passed: deep links, compiled entry, six thumbnails, globe textures, and favicon.');

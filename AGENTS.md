@@ -7,3 +7,4 @@
 - Use wall-clock elapsed time for counters rather than mixing animation-frame timestamps with performance clocks, to avoid negative values in instrumented browsers.
 - Run assistant inference in Lovable Cloud and invoke it from the browser; Vercel must not need the managed AI key.
 - Keep the Vercel deployment a Vite SPA with deep-link fallback and verify its actual static output before release.
+- Serve globe textures from public/textures, not third-party CDNs, so the Vercel site never depends on an external image host.

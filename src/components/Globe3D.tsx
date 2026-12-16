@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-const EARTH_TEXTURE = "https://unpkg.com/three-globe@2.31.1/example/img/earth-blue-marble.jpg";
-const BUMP_TEXTURE = "https://unpkg.com/three-globe@2.31.1/example/img/earth-topology.png";
+const EARTH_TEXTURE = "/textures/earth-blue-marble.jpg";
+const BUMP_TEXTURE = "/textures/earth-topology.png";
 
 export function Globe3D() {
   const mountRef = useRef<HTMLDivElement>(null);
