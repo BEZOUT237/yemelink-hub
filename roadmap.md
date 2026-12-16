@@ -11,7 +11,7 @@
 
 ## Vercel readiness
 - [x] Test published deep links, refreshes, mobile width, and signed-out guards.
-- [ ] Move assistant execution to Lovable Cloud and verify a real response.
-- [ ] Check Vite production output and browser behavior, document deployment, and commit.
+- [x] Move assistant execution to Lovable Cloud and verify a real response.
+- [x] Check Vite production output and browser behavior, document deployment, and commit.
 - [ ] Deploy latest commit on Vercel — requires the user's connected Vercel project.
 - [ ] Resolve four selected public community access findings — awaiting the user's visibility choice.
